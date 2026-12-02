@@ -1,7 +1,7 @@
 import { logger } from '../common/logger';
 import * as fs from 'fs';
 import path from 'path';
-import { FHIRDefinitions, fpl } from 'fhir-package-loader';
+import { defaultPackageLoader } from 'fhir-package-loader';
 import YAML from 'yaml';
 import { RuntimeSettings } from './settings';
 
@@ -72,31 +72,24 @@ function extractIGDependenciesFromSushiConfig(sushiConfigPath: string): string[]
 }
 
 async function loadPackages(packageList: string[]) {
-  let loadedDefinitions: FHIRDefinitions | undefined = undefined;
   if (packageList.length < 1) {
-    // only the default
     logger.warn('No packages found to load!');
   }
 
-  await fpl(packageList)
-    .then(results => {
-      // handle results
-      results.errors.forEach(oneErr => {
-        logger.error(oneErr);
-      });
-      results.warnings.forEach(oneWarning => {
-        logger.warn(oneWarning);
-      });
-      results.failedPackages.forEach(onePackage => {
-        logger.warn("Package didn't load: " + onePackage);
-      });
-
-      logger.info('loaded: ' + results.defs.size());
-      loadedDefinitions = results.defs;
-    })
-    .catch(err => {
-      logger.error('package loading failed: ' + err);
+  try {
+    const loader = await defaultPackageLoader({
+      log: (level, message) => logger.log(level, message)
     });
-
-  return loadedDefinitions;
+    for (const dependency of packageList) {
+      const separator = dependency.indexOf('@', 1);
+      try {
+        await loader.loadPackage(dependency.slice(0, separator), dependency.slice(separator + 1));
+      } catch (error) {
+        logger.error(`Failed to load ${dependency}: ${error}`);
+      }
+    }
+    return loader;
+  } catch (error) {
+    logger.error('package loading failed: ' + error);
+  }
 }

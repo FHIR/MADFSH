@@ -1,7 +1,7 @@
 import { logger } from '../common/logger';
 import * as fs from 'fs';
 import path from 'path';
-import { FHIRDefinitions } from 'fhir-package-loader';
+import type { PackageLoader } from 'fhir-package-loader';
 
 const DEFAULT_INPUT_ROOT = 'measure_input/';
 const DEFAULT_OUTPUT_ROOT = './';
@@ -81,7 +81,7 @@ export type RuntimeSettings = {
     password: string;
   };
   createDataReqJSON: boolean;
-  fhirDefinitions: FHIRDefinitions | undefined;
+  fhirDefinitions: PackageLoader | undefined;
   exampleInputFolder: string;
   exampleOutputFolder: string;
   exampleMarkdownFile: string;

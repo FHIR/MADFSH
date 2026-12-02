@@ -271,7 +271,7 @@ describe('Tests for utility functions.', () => {
 
 describe('Tests for getRemoteProfile function.', () => {
 	const mockFHIRDefinitions = {
-		fishForFHIR: jest.fn().mockReturnValue(undefined), // Simulate that the profile is not found locally
+		findResourceJSON: jest.fn().mockReturnValue(undefined), // Simulate that the profile is not found locally
 		resources: {},
 		logicals: {},
 		profiles: {},

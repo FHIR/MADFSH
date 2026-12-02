@@ -649,7 +649,9 @@ export function getRemoteProfile(
 
   // try the loaded dependencies
   if (settings.fhirDefinitions) {
-    profileDef = settings.fhirDefinitions.fishForFHIR(profileUrl);
+    profileDef = settings.fhirDefinitions.findResourceJSON(profileUrl, {
+      type: ['StructureDefinition']
+    });
   }
 
   if (profileDef) {
